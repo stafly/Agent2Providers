@@ -1,7 +1,7 @@
 ﻿From ff1f10bef7c537e1876289e5bd7fada78ef20c75 Mon Sep 17 00:00:00 2001
 From: stafly <73327685+stafly@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 10:06:26 +0800
-Subject: [PATCH 1/4] =?UTF-8?q?1.=20=E6=96=B0=E5=A2=9E=EF=BC=9AWASM=20?=
+Subject: [PATCH 1/5] =?UTF-8?q?1.=20=E6=96=B0=E5=A2=9E=EF=BC=9AWASM=20?=
  =?UTF-8?q?=E7=89=88=20Accio=20=E6=94=AF=E6=8C=81=E5=85=AC=E5=8F=B8?=
  =?UTF-8?q?=E7=A9=BA=E9=97=B4=20=E2=80=94=E2=80=94=20credentials=20?=
  =?UTF-8?q?=E6=96=B0=E5=A2=9E=20teamId=20/=20teamName=EF=BC=8C=E6=8E=A8?=
@@ -165,7 +165,7 @@ index a561fbb..cbfe1ee 100644
 From 96077290b4f1dd8eee491e2d6ca51936efb7d8c2 Mon Sep 17 00:00:00 2001
 From: stafly <73327685+stafly@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 10:15:51 +0800
-Subject: [PATCH 2/4] =?UTF-8?q?1.=20=E4=BF=AE=E5=A4=8D=EF=BC=9A=E9=9D=A2?=
+Subject: [PATCH 2/5] =?UTF-8?q?1.=20=E4=BF=AE=E5=A4=8D=EF=BC=9A=E9=9D=A2?=
  =?UTF-8?q?=E6=9D=BF=E4=BD=99=E9=A2=9D=E5=8F=AA=E6=98=BE=E7=A4=BA=E4=B8=AA?=
  =?UTF-8?q?=E4=BA=BA=E7=A7=AF=E5=88=86=20=E2=80=94=E2=80=94=20=E4=B8=8A?=
  =?UTF-8?q?=E6=B8=B8=E7=9A=84=20/api/entitlement/currentSubscription=20?=
@@ -228,7 +228,7 @@ index cbfe1ee..12e02f2 100644
 From 9cd0da407ab6feb82967b3004c6473c2adb0fbcd Mon Sep 17 00:00:00 2001
 From: stafly <73327685+stafly@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 10:21:19 +0800
-Subject: [PATCH 3/4] =?UTF-8?q?1.=20=E6=96=B0=E5=A2=9E=EF=BC=9AWASM=20?=
+Subject: [PATCH 3/5] =?UTF-8?q?1.=20=E6=96=B0=E5=A2=9E=EF=BC=9AWASM=20?=
  =?UTF-8?q?=E7=89=88=E5=8A=A0=E5=8F=B7=E6=97=B6=E8=87=AA=E5=8A=A8=E8=AE=A4?=
  =?UTF-8?q?=E9=A2=86=E5=85=AC=E5=8F=B8=E7=A9=BA=E9=97=B4=20=E2=80=94?=
  =?UTF-8?q?=E2=80=94=20account::normalize=20=E9=87=8C=E6=9F=A5=E4=B8=80?=
@@ -312,7 +312,7 @@ index 89e3d94..5a57135 100644
 From 40d8413d55cb970ff22e85f4a99eed423d8825fd Mon Sep 17 00:00:00 2001
 From: stafly <73327685+stafly@users.noreply.github.com>
 Date: Wed, 2 Dec 2026 20:26:25 +0800
-Subject: [PATCH 4/4] 1. ???????????????? ?? ?????????????? normalize()
+Subject: [PATCH 4/5] 1. ???????????????? ?? ?????????????? normalize()
  ????????? normalized()?????? normalized() ???????????????????? teamId ????
 
 ---
@@ -348,6 +348,45 @@ index 5a57135..d53a253 100644
      normalized(
          &credential,
          "manual",
+-- 
+2.55.0.windows.5
+
+
+From 725bd6d7c929b23cbe6a77753db2d7b2718c6af4 Mon Sep 17 00:00:00 2001
+From: stafly <73327685+stafly@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 20:40:45 +0800
+Subject: [PATCH 5/5] 1. ????????? visible=false ?????????DeepSeek V4.1
+ Flash?Qwen 3.7 Max/Plus?GPT 5.4?Gemini 3.1 Pro
+ ????????/???/?????image|video|audio|auto:|?????
+
+---
+ wasm/accio/src/models.rs | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/wasm/accio/src/models.rs b/wasm/accio/src/models.rs
+index cd809f8..8f03c05 100644
+--- a/wasm/accio/src/models.rs
++++ b/wasm/accio/src/models.rs
+@@ -229,7 +229,18 @@ pub fn parse(payload: &Value) -> Vec<Value> {
+             continue;
+         };
+         for row in rows {
+-            if row["visible"] == false
++            // 上游用 `visible=false` 藏了一批**仍然可调用**的模型（DeepSeek V4.1 Flash、
++            // Qwen 3.7 Max 等灰度条目）。国内版与国际版本来就是同一个账号、同一份积分，
++            // 网页只是按 `cnAvailable`/`enAvailable` 过滤显示，所以这里保留可聊的隐藏条目，
++            // 只丢掉明确属于生图/生视频/内部别名的那些（否则会混进 image、_internal 之类）。
++            let hidden = row["visible"] == false;
++            let upstream = util::text(row, &["modelName", "modelCode"]).to_ascii_lowercase();
++            let non_chat_upstream = upstream.contains("image")
++                || upstream.contains("video")
++                || upstream.contains("audio")
++                || upstream.starts_with("auto:")
++                || upstream.contains('_');
++            if hidden && non_chat_upstream
+                 || row["supportedOperationList"]
+                     .as_array()
+                     .is_some_and(|operations| {
 -- 
 2.55.0.windows.5
 
