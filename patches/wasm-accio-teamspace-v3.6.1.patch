@@ -1,7 +1,7 @@
 ﻿From ff1f10bef7c537e1876289e5bd7fada78ef20c75 Mon Sep 17 00:00:00 2001
 From: stafly <73327685+stafly@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 10:06:26 +0800
-Subject: [PATCH 1/3] =?UTF-8?q?1.=20=E6=96=B0=E5=A2=9E=EF=BC=9AWASM=20?=
+Subject: [PATCH 1/4] =?UTF-8?q?1.=20=E6=96=B0=E5=A2=9E=EF=BC=9AWASM=20?=
  =?UTF-8?q?=E7=89=88=20Accio=20=E6=94=AF=E6=8C=81=E5=85=AC=E5=8F=B8?=
  =?UTF-8?q?=E7=A9=BA=E9=97=B4=20=E2=80=94=E2=80=94=20credentials=20?=
  =?UTF-8?q?=E6=96=B0=E5=A2=9E=20teamId=20/=20teamName=EF=BC=8C=E6=8E=A8?=
@@ -165,7 +165,7 @@ index a561fbb..cbfe1ee 100644
 From 96077290b4f1dd8eee491e2d6ca51936efb7d8c2 Mon Sep 17 00:00:00 2001
 From: stafly <73327685+stafly@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 10:15:51 +0800
-Subject: [PATCH 2/3] =?UTF-8?q?1.=20=E4=BF=AE=E5=A4=8D=EF=BC=9A=E9=9D=A2?=
+Subject: [PATCH 2/4] =?UTF-8?q?1.=20=E4=BF=AE=E5=A4=8D=EF=BC=9A=E9=9D=A2?=
  =?UTF-8?q?=E6=9D=BF=E4=BD=99=E9=A2=9D=E5=8F=AA=E6=98=BE=E7=A4=BA=E4=B8=AA?=
  =?UTF-8?q?=E4=BA=BA=E7=A7=AF=E5=88=86=20=E2=80=94=E2=80=94=20=E4=B8=8A?=
  =?UTF-8?q?=E6=B8=B8=E7=9A=84=20/api/entitlement/currentSubscription=20?=
@@ -228,7 +228,7 @@ index cbfe1ee..12e02f2 100644
 From 9cd0da407ab6feb82967b3004c6473c2adb0fbcd Mon Sep 17 00:00:00 2001
 From: stafly <73327685+stafly@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 10:21:19 +0800
-Subject: [PATCH 3/3] =?UTF-8?q?1.=20=E6=96=B0=E5=A2=9E=EF=BC=9AWASM=20?=
+Subject: [PATCH 3/4] =?UTF-8?q?1.=20=E6=96=B0=E5=A2=9E=EF=BC=9AWASM=20?=
  =?UTF-8?q?=E7=89=88=E5=8A=A0=E5=8F=B7=E6=97=B6=E8=87=AA=E5=8A=A8=E8=AE=A4?=
  =?UTF-8?q?=E9=A2=86=E5=85=AC=E5=8F=B8=E7=A9=BA=E9=97=B4=20=E2=80=94?=
  =?UTF-8?q?=E2=80=94=20account::normalize=20=E9=87=8C=E6=9F=A5=E4=B8=80?=
@@ -302,6 +302,49 @@ index 89e3d94..5a57135 100644
 +    if credential.team_id.is_empty() {
 +        adopt_team(&mut credential);
 +    }
+     normalized(
+         &credential,
+         "manual",
+-- 
+2.55.0.windows.5
+
+
+From 40d8413d55cb970ff22e85f4a99eed423d8825fd Mon Sep 17 00:00:00 2001
+From: stafly <73327685+stafly@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 20:26:25 +0800
+Subject: [PATCH 4/4] 1. ???????????????? ?? ?????????????? normalize()
+ ????????? normalized()?????? normalized() ???????????????????? teamId ????
+
+---
+ wasm/accio-cn/src/account.rs | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/wasm/accio-cn/src/account.rs b/wasm/accio-cn/src/account.rs
+index 5a57135..d53a253 100644
+--- a/wasm/accio-cn/src/account.rs
++++ b/wasm/accio-cn/src/account.rs
+@@ -61,6 +61,13 @@ pub fn view(secret: &Value) -> Result<Value> {
+ }
+ 
+ pub fn normalized(credential: &Credentials, source: &str, name: Option<&str>) -> Result<Value> {
++    // 公司空间：手工导入和网页登录都从这里出口，统一按团队列表自动认领。
++    // 之前只挂在手工导入上，网页登录拿到的账号 teamId 为空，于是余额显示个人池。
++    let mut credential = credential.clone();
++    if credential.team_id.is_empty() {
++        adopt_team(&mut credential);
++    }
++    let credential = &credential;
+     let mut secret = credential.value();
+     secret["source"] = json!(source);
+     let name = name
+@@ -277,10 +284,6 @@ pub fn normalize(params: &Value) -> Result<Value> {
+         Err(_) => {}
+     }
+     credential.ensure_device(true)?;
+-    // 公司空间：恰好一个 ACTIVE 团队时自动绑定，用户不用再手填 teamId
+-    if credential.team_id.is_empty() {
+-        adopt_team(&mut credential);
+-    }
      normalized(
          &credential,
          "manual",
