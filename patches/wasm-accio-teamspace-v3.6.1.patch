@@ -1,0 +1,310 @@
+﻿From ff1f10bef7c537e1876289e5bd7fada78ef20c75 Mon Sep 17 00:00:00 2001
+From: stafly <73327685+stafly@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 10:06:26 +0800
+Subject: [PATCH 1/3] =?UTF-8?q?1.=20=E6=96=B0=E5=A2=9E=EF=BC=9AWASM=20?=
+ =?UTF-8?q?=E7=89=88=20Accio=20=E6=94=AF=E6=8C=81=E5=85=AC=E5=8F=B8?=
+ =?UTF-8?q?=E7=A9=BA=E9=97=B4=20=E2=80=94=E2=80=94=20credentials=20?=
+ =?UTF-8?q?=E6=96=B0=E5=A2=9E=20teamId=20/=20teamName=EF=BC=8C=E6=8E=A8?=
+ =?UTF-8?q?=E7=90=86=E8=AF=B7=E6=B1=82=E5=A4=B4=E5=B8=A6=20x-team-id?=
+ =?UTF-8?q?=EF=BC=88network::chat=5Fheaders=EF=BC=89=EF=BC=8C=E8=B4=A6?=
+ =?UTF-8?q?=E5=8F=B7=E8=AE=B0=E5=BD=95=E9=87=8C=E6=9C=89=20teamId=20?=
+ =?UTF-8?q?=E5=B0=B1=E6=89=A3=E5=85=AC=E5=8F=B8=E7=A7=AF=E5=88=86=E6=B1=A0?=
+ =?UTF-8?q?=202.=20=E4=BF=AE=E5=A4=8D=EF=BC=9AWASM=20=E7=89=88=20tenant=20?=
+ =?UTF-8?q?=E4=BB=8D=E5=86=99=E6=AD=BB=20accio-agent=20=E2=80=94=E2=80=94?=
+ =?UTF-8?q?=20endpoints::TENANT=20=E6=94=B9=E4=B8=BA=E7=A9=BA=E4=B8=B2?=
+ =?UTF-8?q?=EF=BC=88=E4=B8=8E=E6=A1=8C=E9=9D=A2=E7=AB=AF=E4=B8=80=E8=87=B4?=
+ =?UTF-8?q?=EF=BC=8C=E9=81=BF=E5=85=8D=E9=83=A8=E5=88=86=E6=A8=A1=E5=9E=8B?=
+ =?UTF-8?q?=E8=A2=AB=E5=88=A4=E8=AF=A5=E7=A7=9F=E6=88=B7=E6=97=A0=E6=9D=83?=
+ =?UTF-8?q?=E9=99=90=EF=BC=89=203.=20=E8=AF=B4=E6=98=8E=EF=BC=9A3.5.x=20?=
+ =?UTF-8?q?=E7=9A=84=20WASM=20=E6=8F=92=E4=BB=B6=E7=94=B1=20SDK=20?=
+ =?UTF-8?q?=E7=BB=9F=E4=B8=80=E5=81=9A=20ADK=20=E4=BF=A1=E5=B0=81=E8=BD=AC?=
+ =?UTF-8?q?=E6=8D=A2=EF=BC=8C=E5=B7=A5=E5=85=B7=E8=B0=83=E7=94=A8=20id=20?=
+ =?UTF-8?q?=E4=B8=8E=20function=5Fresponse.name=20=E4=B8=8A=E6=B8=B8?=
+ =?UTF-8?q?=E5=B7=B2=E5=A4=84=E7=90=86=E5=A5=BD=EF=BC=8C=E6=9C=AC=E6=AC=A1?=
+ =?UTF-8?q?=E5=8F=AA=E8=A1=A5=E5=85=AC=E5=8F=B8=E7=A9=BA=E9=97=B4=E4=B8=8E?=
+ =?UTF-8?q?=20tenant=20=E4=B8=A4=E9=A1=B9=204.=20=E9=AA=8C=E8=AF=81?=
+ =?UTF-8?q?=EF=BC=883.5.1=20+=20agent2api-wasm-accio-cn=200.1.1=EF=BC=89?=
+ =?UTF-8?q?=EF=BC=9A=E7=9B=AE=E5=BD=95=2041=20=E4=B8=AA=E6=A8=A1=E5=9E=8B?=
+ =?UTF-8?q?=E3=80=81=E5=AF=B9=E8=AF=9D=20200=E3=80=81=E5=B7=A5=E5=85=B7?=
+ =?UTF-8?q?=E5=BE=80=E8=BF=94=20200=EF=BC=9B=E5=9B=A2=E9=98=9F=E8=B4=A6?=
+ =?UTF-8?q?=E5=8D=95=20724=E2=86=92725=E2=86=92726=EF=BC=8C=E4=B8=AA?=
+ =?UTF-8?q?=E4=BA=BA=E8=B4=A6=E5=8D=95=E4=BF=9D=E6=8C=81=209=20=E4=B8=8D?=
+ =?UTF-8?q?=E5=8F=98?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ wasm/accio-cn/src/credentials.rs | 12 +++++++++++-
+ wasm/accio-cn/src/endpoints.rs   |  2 +-
+ wasm/accio/src/credentials.rs    | 12 +++++++++++-
+ wasm/accio/src/endpoints.rs      |  2 +-
+ wasm/accio/src/network.rs        |  5 +++++
+ 5 files changed, 29 insertions(+), 4 deletions(-)
+
+diff --git a/wasm/accio-cn/src/credentials.rs b/wasm/accio-cn/src/credentials.rs
+index dae5573..f758d61 100644
+--- a/wasm/accio-cn/src/credentials.rs
++++ b/wasm/accio-cn/src/credentials.rs
+@@ -14,6 +14,13 @@ pub struct Credentials {
+     pub name: String,
+     pub device: String,
+     pub sgcookie: String,
++    /// **公司空间**（团队）标识；空串 = 个人空间。
++    ///
++    /// 空间不是另一条端点、也不换 token，只是推理请求上的 `x-team-id` 头：
++    /// 带上就扣公司积分池，不带就是个人池（见 `network::chat_headers`）。
++    pub team_id: String,
++    /// 空间名（仅展示用，例如「蒂万坦斯」）
++    pub team_name: String,
+ }
+ 
+ pub fn check_region(value: &Value) -> Result<()> {
+@@ -115,6 +122,8 @@ impl Credentials {
+             name: profile_text(value, &["nickname", "name"], 100),
+             device: util::text(value, &["deviceId", "device_id", "utdid"]),
+             sgcookie: sgcookie(value),
++            team_id: util::text(value, &["teamId", "team_id"]),
++            team_name: profile_text(value, &["teamName", "team_name"], 100),
+         })
+     }
+ 
+@@ -162,7 +171,8 @@ impl Credentials {
+         };
+         json!({ "mode": endpoints::EDITION, "accessToken": self.access, "refreshToken": optional(&self.refresh),
+             "expiresAt": self.expires, "userId": optional(&self.user), "email": optional(&self.email),
+-            "nickname": optional(&self.name), "deviceId": optional(&self.device), "sgcookie": optional(&self.sgcookie) })
++            "nickname": optional(&self.name), "deviceId": optional(&self.device), "sgcookie": optional(&self.sgcookie),
++            "teamId": optional(&self.team_id), "teamName": optional(&self.team_name) })
+     }
+ 
+     pub fn profile(&mut self, value: &Value) {
+diff --git a/wasm/accio-cn/src/endpoints.rs b/wasm/accio-cn/src/endpoints.rs
+index 1b9522f..254f308 100644
+--- a/wasm/accio-cn/src/endpoints.rs
++++ b/wasm/accio-cn/src/endpoints.rs
+@@ -17,7 +17,7 @@ pub const SUBSCRIPTION: &str = "/api/entitlement/currentSubscription";
+ pub const MODELS: [&str; 2] = ["/api/llm/config", "/api/llm/config/v2"];
+ pub const CHAT: &str = "/api/adk/llm/generateContent";
+ pub const CLIENT_ID: &str = "accio-work";
+-pub const TENANT: &str = "accio-agent";
++pub const TENANT: &str = "";
+ pub const IAI_TAG: &str = "phoenix-desktop";
+ pub const VERSION: &str = "0.34.4";
+ pub const APP_KEY: &str = "OneChat";
+diff --git a/wasm/accio/src/credentials.rs b/wasm/accio/src/credentials.rs
+index 8d90ae8..8702374 100644
+--- a/wasm/accio/src/credentials.rs
++++ b/wasm/accio/src/credentials.rs
+@@ -13,6 +13,13 @@ pub struct Credentials {
+     pub name: String,
+     pub device: String,
+     pub sgcookie: String,
++    /// **公司空间**（团队）标识；空串 = 个人空间。
++    ///
++    /// 空间不是另一条端点、也不换 token，只是推理请求上的 `x-team-id` 头：
++    /// 带上就扣公司积分池，不带就是个人池（见 `network::chat_headers`）。
++    pub team_id: String,
++    /// 空间名（仅展示用，例如「蒂万坦斯」）
++    pub team_name: String,
+ }
+ 
+ pub fn international(value: &Value) -> Result<()> {
+@@ -114,6 +121,8 @@ impl Credentials {
+             name: profile_text(value, &["nickname", "name"], 100),
+             device: util::text(value, &["deviceId", "device_id", "utdid"]),
+             sgcookie: sgcookie(value),
++            team_id: util::text(value, &["teamId", "team_id"]),
++            team_name: profile_text(value, &["teamName", "team_name"], 100),
+         })
+     }
+ 
+@@ -163,7 +172,8 @@ impl Credentials {
+         };
+         json!({ "mode": endpoints::EDITION, "accessToken": self.access, "refreshToken": optional(&self.refresh),
+             "expiresAt": self.expires, "userId": optional(&self.user), "email": optional(&self.email),
+-            "nickname": optional(&self.name), "deviceId": optional(&self.device), "sgcookie": optional(&self.sgcookie) })
++            "nickname": optional(&self.name), "deviceId": optional(&self.device), "sgcookie": optional(&self.sgcookie),
++            "teamId": optional(&self.team_id), "teamName": optional(&self.team_name) })
+     }
+ 
+     pub fn profile(&mut self, value: &Value) {
+diff --git a/wasm/accio/src/endpoints.rs b/wasm/accio/src/endpoints.rs
+index 7c92a34..7e467de 100644
+--- a/wasm/accio/src/endpoints.rs
++++ b/wasm/accio/src/endpoints.rs
+@@ -15,7 +15,7 @@ pub const SUBSCRIPTION: &str = "/api/entitlement/currentSubscription";
+ pub const MODELS: [&str; 2] = ["/api/llm/config", "/api/llm/config/v2"];
+ pub const CHAT: &str = "/api/adk/llm/generateContent";
+ pub const CLIENT_ID: &str = "accio-work";
+-pub const TENANT: &str = "accio-agent";
++pub const TENANT: &str = "";
+ pub const IAI_TAG: &str = "phoenix-desktop";
+ pub const VERSION: &str = "0.34.4";
+ pub const APP_KEY: &str = "OneChat";
+diff --git a/wasm/accio/src/network.rs b/wasm/accio/src/network.rs
+index a561fbb..cbfe1ee 100644
+--- a/wasm/accio/src/network.rs
++++ b/wasm/accio/src/network.rs
+@@ -40,6 +40,11 @@ pub fn chat_headers(credential: &Credentials) -> Result<Value> {
+     if !credential.sgcookie.is_empty() {
+         headers["sgcookie"] = json!(credential.sgcookie);
+     }
++    // 公司空间：带了 `x-team-id` 就扣公司积分池，不带就是个人池。
++    // 空间不换 token、不换端点，只是这一个头（空值绝不发）。
++    if !credential.team_id.trim().is_empty() {
++        headers["x-team-id"] = json!(credential.team_id.trim());
++    }
+     Ok(headers)
+ }
+ 
+-- 
+2.55.0.windows.5
+
+
+From 96077290b4f1dd8eee491e2d6ca51936efb7d8c2 Mon Sep 17 00:00:00 2001
+From: stafly <73327685+stafly@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 10:15:51 +0800
+Subject: [PATCH 2/3] =?UTF-8?q?1.=20=E4=BF=AE=E5=A4=8D=EF=BC=9A=E9=9D=A2?=
+ =?UTF-8?q?=E6=9D=BF=E4=BD=99=E9=A2=9D=E5=8F=AA=E6=98=BE=E7=A4=BA=E4=B8=AA?=
+ =?UTF-8?q?=E4=BA=BA=E7=A7=AF=E5=88=86=20=E2=80=94=E2=80=94=20=E4=B8=8A?=
+ =?UTF-8?q?=E6=B8=B8=E7=9A=84=20/api/entitlement/currentSubscription=20?=
+ =?UTF-8?q?=E4=B8=8E=20/quota=20=E4=B8=8D=E8=AE=A4=20x-team-id=20=E5=A4=B4?=
+ =?UTF-8?q?=EF=BC=8C=E4=BD=86=E8=AE=A4=20**teamId=20query=20=E5=8F=82?=
+ =?UTF-8?q?=E6=95=B0**=EF=BC=9A=E5=B8=A6=20teamId=20=E6=97=B6=E8=BF=94?=
+ =?UTF-8?q?=E5=9B=9E=E5=9B=A2=E9=98=9F=E5=8F=A3=E5=BE=84=EF=BC=88=E5=AE=9E?=
+ =?UTF-8?q?=E6=B5=8B=20type=3DTEAM=20/=20total=3D5000=20/=20remaining=3D62?=
+ =?UTF-8?q?5=20/=20planName=3DStandard=EF=BC=89=EF=BC=8C=E4=B8=8D=E5=B8=A6?=
+ =?UTF-8?q?=E5=88=99=E6=B0=B8=E8=BF=9C=E6=98=AF=E4=B8=AA=E4=BA=BA=E7=9A=84?=
+ =?UTF-8?q?=20FREE=2020=20=E5=88=86=202.=20=E6=94=B9=E5=8A=A8=EF=BC=9Anetw?=
+ =?UTF-8?q?ork::get=20=E5=9C=A8=20team=5Fid=20=E9=9D=9E=E7=A9=BA=E6=97=B6?=
+ =?UTF-8?q?=E8=BF=BD=E5=8A=A0=20&teamId=3D<id>=EF=BC=8C=E9=A2=9D=E5=BA=A6?=
+ =?UTF-8?q?=E4=B8=8E=E8=AE=A2=E9=98=85=E4=B8=A4=E6=9D=A1=E8=AF=BB=E6=95=B0?=
+ =?UTF-8?q?=E8=87=AA=E5=8A=A8=E5=8F=98=E6=88=90=E5=9B=A2=E9=98=9F=E6=B1=A0?=
+ =?UTF-8?q?=203.=20=E9=AA=8C=E8=AF=81=EF=BC=9A=E6=8F=92=E4=BB=B6=20v0.1.2?=
+ =?UTF-8?q?=20=E5=8A=A0=E8=BD=BD=E6=AD=A3=E5=B8=B8=EF=BC=8C=E5=AF=B9?=
+ =?UTF-8?q?=E8=AF=9D=20200=EF=BC=9B=E5=90=8C=E6=9C=9F=E5=9B=A2=E9=98=9F?=
+ =?UTF-8?q?=E8=B4=A6=E5=8D=95=E4=BB=8D=E5=9C=A8=E5=A2=9E=E9=95=BF=EF=BC=88?=
+ =?UTF-8?q?724=E2=86=92725=E2=86=92726=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ wasm/accio/src/network.rs | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/wasm/accio/src/network.rs b/wasm/accio/src/network.rs
+index cbfe1ee..12e02f2 100644
+--- a/wasm/accio/src/network.rs
++++ b/wasm/accio/src/network.rs
+@@ -93,11 +93,20 @@ pub fn data(value: Value) -> Value {
+ }
+ 
+ pub fn get(credential: &Credentials, path: &str) -> Result<Value> {
++    // 公司空间：额度/订阅这两个读数要**显式带 `teamId` query 参数**才会返回团队口径
++    // （`x-team-id` 头对它们无效 —— 实测带与不带返回完全一致；带参数才从
++    // `type=FREE / total=20` 变成 `type=TEAM / total=5000`）。空则仍是个人口径。
++    let team = if credential.team_id.trim().is_empty() {
++        String::new()
++    } else {
++        format!("&teamId={}", crate::util::query(credential.team_id.trim()))
++    };
+     let url = format!(
+-        "{}{}?accessToken={}",
++        "{}{}?accessToken={}{}",
+         endpoints::GATEWAY,
+         path,
+-        crate::util::query(&credential.access)
++        crate::util::query(&credential.access),
++        team
+     );
+     read(
+         http::open("GET", &url, headers()?, None).map_err(errors::transport)?,
+-- 
+2.55.0.windows.5
+
+
+From 9cd0da407ab6feb82967b3004c6473c2adb0fbcd Mon Sep 17 00:00:00 2001
+From: stafly <73327685+stafly@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 10:21:19 +0800
+Subject: [PATCH 3/3] =?UTF-8?q?1.=20=E6=96=B0=E5=A2=9E=EF=BC=9AWASM=20?=
+ =?UTF-8?q?=E7=89=88=E5=8A=A0=E5=8F=B7=E6=97=B6=E8=87=AA=E5=8A=A8=E8=AE=A4?=
+ =?UTF-8?q?=E9=A2=86=E5=85=AC=E5=8F=B8=E7=A9=BA=E9=97=B4=20=E2=80=94?=
+ =?UTF-8?q?=E2=80=94=20account::normalize=20=E9=87=8C=E6=9F=A5=E4=B8=80?=
+ =?UTF-8?q?=E6=AC=A1=20/api/team/queryUserTeams=EF=BC=8C=E6=81=B0=E5=A5=BD?=
+ =?UTF-8?q?=E4=B8=80=E4=B8=AA=20ACTIVE=20=E5=9B=A2=E9=98=9F=E5=B0=B1?=
+ =?UTF-8?q?=E5=86=99=E5=85=A5=20teamId/teamName=EF=BC=88=E5=A4=9A=E5=9B=A2?=
+ =?UTF-8?q?=E9=98=9F=E4=B8=8D=E7=8C=9C=EF=BC=8C=E5=A4=B1=E8=B4=A5=E9=9D=99?=
+ =?UTF-8?q?=E9=BB=98=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ wasm/accio-cn/src/account.rs | 42 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 42 insertions(+)
+
+diff --git a/wasm/accio-cn/src/account.rs b/wasm/accio-cn/src/account.rs
+index 89e3d94..5a57135 100644
+--- a/wasm/accio-cn/src/account.rs
++++ b/wasm/accio-cn/src/account.rs
+@@ -192,6 +192,44 @@ fn input(params: &Value) -> Result<Value> {
+     }
+ }
+ 
++/// 查一次团队列表，**恰好一个 ACTIVE 团队**时写进凭证（多团队不猜 —— 花错池子的
++/// 代价是真实的，留给用户在面板上指定）。失败一律静默：加号不该因为查不到团队而失败。
++fn adopt_team(credential: &mut Credentials) {
++    let body = json!({ "utdid": credential.device, "version": endpoints::VERSION,
++        "accessToken": credential.access });
++    let Ok(value) = network::post("/api/team/queryUserTeams", &body, &credential.secrets())
++    else {
++        return;
++    };
++    let data = network::data(value);
++    let items: Vec<Value> = data
++        .as_array()
++        .cloned()
++        .or_else(|| data.get("list").and_then(Value::as_array).cloned())
++        .or_else(|| data.get("teams").and_then(Value::as_array).cloned())
++        .unwrap_or_default();
++    let active: Vec<&Value> = items
++        .iter()
++        .filter(|team| {
++            team.get("status")
++                .and_then(Value::as_str)
++                .map(|status| status.eq_ignore_ascii_case("active"))
++                .unwrap_or(true)
++        })
++        .collect();
++    if active.len() != 1 {
++        return;
++    }
++    let team = active[0];
++    let id = team.get("teamId").and_then(Value::as_str).unwrap_or("").trim().to_string();
++    if id.is_empty() {
++        return;
++    }
++    let name: String = team.get("teamName").and_then(Value::as_str).unwrap_or("").chars().take(100).collect();
++    credential.team_id = id;
++    credential.team_name = name;
++}
++
+ pub fn normalize(params: &Value) -> Result<Value> {
+     let mut payload = input(params)?;
+     credentials::check_region(&payload)?;
+@@ -239,6 +277,10 @@ pub fn normalize(params: &Value) -> Result<Value> {
+         Err(_) => {}
+     }
+     credential.ensure_device(true)?;
++    // 公司空间：恰好一个 ACTIVE 团队时自动绑定，用户不用再手填 teamId
++    if credential.team_id.is_empty() {
++        adopt_team(&mut credential);
++    }
+     normalized(
+         &credential,
+         "manual",
+-- 
+2.55.0.windows.5
+
